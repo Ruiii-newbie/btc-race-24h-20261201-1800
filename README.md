@@ -13,7 +13,9 @@ only, starting from 1,000 USDC of paper money.
   A 1% stop-loss and a 3% take-profit against the average fill price are
   safety valves; on the dev window the Donchian exit fires first.
 - **Scalp — RSI(14) dip-adds.** While a core position is held, an RSI dip to
-  38 or below buys a small add (up to 35% of spare cash). The add is sold
+  38 or below buys a small add (up to 35% of spare cash) — but only while
+  the price is still above the Donchian low, so a dip that is really a
+  breakdown in progress is never bought. The add is sold
   when RSI recovers to 60 or the price rises 0.5% above the add's fill.
 - **Costs.** A full-size round trip pays ~40 bps (4 bps fee + 2 bps modelled
   slippage + ~14 bps pool impact each way at the dev window's depth), so the

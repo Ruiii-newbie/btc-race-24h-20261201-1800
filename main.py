@@ -12,8 +12,11 @@ Strategy (researched on the kit's frozen dev window, 1,440 one-minute bars):
     120 bars. A 1% stop-loss and a 3% take-profit against the average fill
     price are safety valves; on the dev window the Donchian exit fires first.
   * Scalp: while a core position is held, a dip that pushes RSI(14) to 38 or
-    below buys a small add (up to 35% of spare cash). The add is sold when
-    RSI recovers to 60 or the price rises 0.5% above the add's fill price.
+    below buys a small add (up to 35% of spare cash) — but only while the
+    price is still above the Donchian low, i.e. the uptrend structure is
+    intact, so the add never catches a falling knife one bar before the
+    breakdown exit fires. The add is sold when RSI recovers to 60 or the
+    price rises 0.5% above the add's fill price.
     The dip-buying is what lifts the trade count: the dev window gives 52
     fills at a 0.99% maximum drawdown, versus 6 fills for the breakout alone.
   * No shorts, no leverage, no clock, no network, no randomness: every
@@ -189,10 +192,13 @@ class DonchianScalp:
                     }]
 
         # --- holding: buy a dip-add on an RSI dip, with spare cash only ---
+        # Trend filter: only add while price holds above the Donchian low,
+        # so a dip that is really a breakdown in progress is never bought.
         if (
             self.scalp_qty == 0
             and rsi is not None
             and rsi <= RSI_BUY
+            and price > lo
             and state.cash > 5 * MIN_NOTIONAL
         ):
             frac = min(SCALP_FRACTION, state.cash / state.equity) if state.equity > 0 else 0.0
